@@ -1,0 +1,48 @@
+{% extends "dashboard_layout.html" %}
+
+{% block head %}
+    {{ super() }}
+    {% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="avatar">{{ current_user.nome_empresa[0] | upper if current_user.nome_empresa else 'N' }}</div>
+            <h3 class="mt-2">{{ current_user.nome_empresa or 'Minha Empresa' }}</h3>
+        </div>
+        <nav class="sidebar-nav mt-6 space-y-2">
+            <a href="{{ url_for('main.dashboard') }}"><i class="hi-outline hi-chart-pie"></i> Dashboard</a>
+            {% if current_user.has_active_subscription() %}
+                <a href="#"><i class="hi-outline hi-shield-check"></i> Área do DPO</a>
+                {% else %}
+                <div data-step="5" data-intro="Com uma assinatura ativa, estas ferramentas poderosas são desbloqueadas para acelerar sua conformidade.">
+                    <a onclick="showUpsellPopup()" class="locked"><i class="hi-outline hi-shield-check"></i> Área do DPO <span class="text-xs ml-auto">🔒</span></a>
+                    </div>
+            {% endif %}
+            <a href="{{ url_for('main.configuracoes') }}" class="active"><i class="hi-outline hi-cog-6-tooth"></i> Configurações</a>
+        </nav>
+        <div class="mt-auto pt-6 border-t border-slate-700">
+            <a href="{{ url_for('main.logout') }}"><i class="hi-outline hi-arrow-left-on-rectangle"></i> Sair</a>
+        </div>
+    </aside>
+
+    <main class="py-8 px-10">
+        <h2 class="text-3xl font-bold text-slate-800">Configurações da Conta</h2>
+        <p class="text-slate-500 mt-2">Gerencie as informações da sua empresa e preferências da plataforma.</p>
+
+        <div class="mt-8 bg-white p-6 rounded-xl shadow-sm">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">Informações do Perfil</h3>
+            <p><strong>Empresa:</strong> {{ current_user.nome_empresa }}</p>
+            <p><strong>Email de Acesso:</strong> {{ current_user.email }}</p>
+            <p><strong>Nicho de Mercado:</strong> {{ current_user.nicho }}</p>
+            <p class="mt-4"><a href="#" class="text-sky-600 font-semibold hover:underline">Editar Informações</a></p>
+        </div>
+
+        <div class="mt-6 bg-white p-6 rounded-xl shadow-sm">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">Preferências</h3>
+            <p class="text-slate-500">Funcionalidades de preferências a serem implementadas aqui.</p>
+        </div>
+    </main>
+</div>
+{% endblock %}

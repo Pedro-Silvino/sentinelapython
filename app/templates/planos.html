@@ -1,0 +1,217 @@
+{% extends "layout.html" %}
+
+{% block head %}
+    {{ super() }}
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
+        .price-card {
+            background-color: white;
+            border-radius: 1.5rem;
+            padding: 2.5rem;
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            transition: all 0.3s ease;
+            border: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .price-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+        .price-card.featured {
+            border-width: 2px;
+            border-color: #0D263E;
+            transform: scale(1.05);
+            z-index: 10;
+        }
+        .plan-button {
+            background-color: #0D263E;
+            color: white;
+            font-weight: 700;
+            padding: 0.875rem 1.5rem;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+            transition: all 0.2s ease;
+            margin-top: auto;
+            border: 2px solid #0D263E;
+        }
+        .plan-button:hover {
+            background-color: #00A9E0;
+            border-color: #00A9E0;
+        }
+        .plan-button-featured {
+            background-color: #00A9E0;
+            border-color: #00A9E0;
+        }
+        .plan-button-featured:hover {
+            background-color: #0095c7;
+            border-color: #0095c7;
+        }
+        .feature-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+        .feature-list svg {
+            flex-shrink: 0;
+            margin-top: 5px;
+        }
+        /* Estilos para o seletor Mensal/Anual */
+        .billing-toggle-bg {
+            background-color: #e5e7eb;
+            border-radius: 9999px;
+            padding: 0.25rem;
+            display: inline-flex;
+            position: relative;
+        }
+        .billing-toggle-button {
+            padding: 0.5rem 1.5rem;
+            font-weight: 600;
+            border-radius: 9999px;
+            cursor: pointer;
+            z-index: 1;
+            transition: color 0.3s ease;
+            color: #4b5563;
+        }
+        .billing-toggle-button.active {
+            color: #0D263E;
+        }
+        .billing-toggle-slider {
+            position: absolute;
+            top: 0.25rem;
+            left: 0.25rem;
+            height: calc(100% - 0.5rem);
+            background-color: white;
+            border-radius: 9999px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease-in-out, width 0.3s ease-in-out;
+        }
+        /* Animação de entrada dos cards */
+        .animate-fade-in-up {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fade-in-up 0.6s ease-out forwards;
+        }
+        @keyframes fade-in-up {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto py-16 px-4">
+    <div class="text-center mb-12 animate-fade-in-up">
+        <h1 class="text-4xl md:text-5xl font-extrabold text-gray-800">Planos Dops Sentinela</h1>
+        <p class="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">Invista na segurança e conformidade da sua empresa. Cancele quando quiser.</p>
+    </div>
+
+    <div class="flex justify-center items-center mb-12 animate-fade-in-up" style="animation-delay: 0.2s;">
+        <div class="billing-toggle-bg">
+            <div id="billing-slider" class="billing-toggle-slider"></div>
+            <button id="monthly-btn" class="billing-toggle-button active" onclick="setBilling('monthly')">Mensal</button>
+            <button id="yearly-btn" class="billing-toggle-button" onclick="setBilling('yearly')">Anual <span class="text-green-600 font-bold">(Economize 2 meses)</span></button>
+        </div>
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-8 items-start max-w-6xl mx-auto">
+        
+        <div class="price-card animate-fade-in-up" style="animation-delay: 0.4s;" data-card="fortaleza">
+            <h2 class="text-2xl font-bold text-gray-800">Fortaleza 360°</h2>
+            <p class="text-gray-500 mt-2 h-16">A proteção essencial para executar seu plano de ação e gerenciar a privacidade no dia a dia.</p>
+            <div class="my-6">
+                <div data-plan="fortaleza" data-period="monthly">
+                    <span class="text-5xl font-black text-gray-900">R$127</span>
+                    <span class="text-xl font-semibold text-gray-500">/mês</span>
+                </div>
+            </div>
+            <ul class="space-y-4 text-gray-600 feature-list">
+                <li><svg class="w-5 h-5 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span><strong>Dashboard Interativo</strong></span></li>
+                <li><svg class="w-5 h-5 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span><strong>Consultoria DPO via Tickets</strong></span></li>
+                <li><svg class="w-5 h-5 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span><strong>Gestão de Solicitações (DSR)</strong></span></li>
+            </ul>
+            <a href="{{ url_for('main.criar_checkout_session', plano_id='price_127_mensal') }}" data-link="fortaleza" class="plan-button mt-8">Ativar Plano Fortaleza</a>
+        </div>
+
+        <div class="price-card featured animate-fade-in-up" style="animation-delay: 0.6s;" data-card="vanguarda">
+            <p class="text-center font-bold text-sm uppercase text-white bg-gray-800 py-1.5 px-4 rounded-full w-fit mx-auto -mt-9 mb-4">Recomendado</p>
+            <h2 class="text-2xl font-bold text-gray-800">Vanguarda Estratégico</h2>
+            <p class="text-gray-500 mt-2 h-16">Para empresas que buscam a excelência e resposta rápida em momentos críticos.</p>
+            <div class="my-6">
+                 <div data-plan="vanguarda" data-period="monthly">
+                    <span class="text-5xl font-black text-gray-900">R$497</span>
+                    <span class="text-xl font-semibold text-gray-500">/mês</span>
+                </div>
+            </div>
+            <ul class="space-y-4 text-gray-600 feature-list">
+                 <li><svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span>Tudo do plano <strong>Fortaleza 360°</strong></span></li>
+                <li><svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span><strong class="text-red-600">Botão de Resposta a Incidentes</strong></span></li>
+                <li><svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span><strong>Anonimizador de Dados</strong> (IA/BI)</span></li>
+                <li><svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span><strong>Treinamentos para Equipe</strong></span></li>
+                <li><svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span>Suporte Prioritário</span></li>
+            </ul>
+            <a href="{{ url_for('main.criar_checkout_session', plano_id='price_497_mensal') }}" data-link="vanguarda" class="plan-button plan-button-featured mt-8">Tornar-se Vanguarda</a>
+        </div>
+
+        <div class="price-card animate-fade-in-up" style="animation-delay: 0.8s;" data-card="anual">
+            <h2 class="text-2xl font-bold text-gray-800">Vanguarda Anual</h2>
+            <p class="text-gray-500 mt-2 h-16">A tranquilidade da conformidade o ano todo com um desconto exclusivo.</p>
+            <div class="my-6">
+                <div data-plan="anual" data-period="yearly">
+                    <span class="text-5xl font-black text-gray-900">R$4970</span>
+                    <span class="text-xl font-semibold text-gray-500">/ano</span>
+                </div>
+            </div>
+            <ul class="space-y-4 text-gray-600 feature-list">
+                 <li><svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span>Todos os benefícios do plano <strong>Vanguarda</strong></span></li>
+                 <li><svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span>Pagamento único anual <strong>(2 meses grátis)</strong></span></li>
+                 <li><svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span><strong>Sessão de Onboarding</strong> Estratégico</span></li>
+            </ul>
+            <a href="{{ url_for('main.criar_checkout_session', plano_id='price_997_anual') }}" data-link="anual" class="plan-button mt-8">Assinar Plano Anual</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const monthlyBtn = document.getElementById('monthly-btn');
+    const yearlyBtn = document.getElementById('yearly-btn');
+    const slider = document.getElementById('billing-slider');
+    
+    // Links de checkout - Use os IDs de preço anuais corretos aqui
+    const checkoutLinks = {
+        fortaleza: {
+            monthly: "{{ url_for('main.criar_checkout_session', plano_id='price_127_mensal') }}" 
+        },
+        vanguarda: {
+            monthly: "{{ url_for('main.criar_checkout_session', plano_id='price_497_mensal') }}"
+        },
+        anual: {
+            yearly: "{{ url_for('main.criar_checkout_session', plano_id='price_997_anual') }}"
+        }
+    };
+
+    function setBilling(period) {
+        const isMonthly = period === 'monthly';
+        
+        monthlyBtn.classList.toggle('active', isMonthly);
+        yearlyBtn.classList.toggle('active', !isMonthly);
+
+        const sliderWidth = monthlyBtn.offsetWidth;
+        slider.style.width = (isMonthly ? monthlyBtn.offsetWidth : yearlyBtn.offsetWidth) + 'px';
+        slider.style.transform = isMonthly ? 'translateX(0)' : `translateX(${sliderWidth}px)`;
+
+        document.querySelector('[data-card="fortaleza"]').style.display = isMonthly ? 'flex' : 'none';
+        document.querySelector('[data-card="vanguarda"]').style.display = isMonthly ? 'flex' : 'none';
+        document.querySelector('[data-card="anual"]').style.display = isMonthly ? 'none' : 'flex';
+    }
+
+    window.addEventListener('load', () => setBilling('monthly'));
+</script>
+{% endblock %}

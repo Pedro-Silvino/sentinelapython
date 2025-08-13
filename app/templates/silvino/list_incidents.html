@@ -1,0 +1,55 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<style>
+    .status-badge {
+        padding: 4px 12px;
+        border-radius: 99px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: capitalize;
+        white-space: nowrap;
+    }
+    .status-Recebido { background-color: #fecaca; color: #991b1b; }
+    .status-Em-Análise { background-color: #dbeafe; color: #1e40af; }
+    .status-Diagnóstico-Enviado { background-color: #dcfce7; color: #166534; }
+</style>
+<div style="max-width: 1200px; margin: 2rem auto;">
+    <h2>Torre de Controle - Gestão de Incidentes</h2>
+
+    <p style="margin-bottom: 2rem;"><a href="{{ url_for('silvino.dashboard') }}">&larr; Voltar para o Dashboard</a></p>
+
+    <table border="1" style="width:100%; border-collapse: collapse; font-family: sans-serif;">
+        <thead style="background-color: #f2f2f2;">
+            <tr>
+                <th style="padding: 12px; text-align: left;">ID</th>
+                <th style="padding: 12px; text-align: left;">Cliente</th>
+                <th style="padding: 12px; text-align: left;">Descrição do Problema</th>
+                <th style="padding: 12px; text-align: left;">Status</th>
+                <th style="padding: 12px; text-align: left;">Data do Alerta</th>
+                <th style="padding: 12px; text-align: left;">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for incidente in incidentes %}
+            <tr>
+                <td style="padding: 12px;">{{ incidente.id }}</td>
+                <td style="padding: 12px;">{{ incidente.autor_incidente.email }}</td>
+                <td style="padding: 12px; max-width: 400px;">{{ incidente.descricao_problema | truncate(100) }}</td>
+                <td style="padding: 12px;">
+                    <span class="status-badge status-{{ incidente.status.replace(' ', '-') }}">{{ incidente.status }}</span>
+                </td>
+                <td style="padding: 12px;">{{ incidente.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td style="padding: 12px;">
+                    <a href="{{ url_for('silvino.view_incidente', incidente_id=incidente.id) }}" style="font-weight: bold; text-decoration: none;">Ver / Atualizar</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" style="padding: 12px; text-align: center;">Nenhum incidente reportado.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

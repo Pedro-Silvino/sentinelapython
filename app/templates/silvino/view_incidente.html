@@ -1,0 +1,44 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<style>
+    body { font-family: sans-serif; }
+    .container { max-width: 900px; margin: 2rem auto; }
+    .incidente-header { background-color: #fecaca; border: 1px solid #f87171; color: #991b1b; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem; }
+    .incidente-body { border: 1px solid #e5e7eb; padding: 1.5rem; border-radius: 8px; }
+    .update-form { margin-top: 2rem; border-top: 1px solid #ccc; padding-top: 2rem; }
+    .form-input { width: 100%; border: 1px solid #ccc; border-radius: 4px; padding: 0.5rem; }
+    .brand-button { padding: 10px 15px; background-color: #0D263E; color: white; border: none; border-radius: 4px; cursor: pointer; }
+</style>
+
+<div class="container">
+    <p style="margin-bottom: 1rem;"><a href="{{ url_for('silvino.list_incidentes') }}">&larr; Voltar para todos os incidentes</a></p>
+
+    <div class="incidente-header">
+        <h2 style="font-size: 1.5rem; margin: 0 0 0.5rem 0;">Incidente de Segurança #{{ incidente.id }}</h2>
+        <p><strong>Cliente:</strong> {{ incidente.autor_incidente.email }} ({{ incidente.autor_incidente.nome_empresa }})</p>
+        <p><strong>Status Atual:</strong> {{ incidente.status }}</p>
+        <p><strong>Data do Alerta:</strong> {{ incidente.created_at.strftime('%d/%m/%Y às %H:%M') }}</p>
+    </div>
+
+    <h3>Descrição do Problema Reportado</h3>
+    <div class="incidente-body">
+        <p style="white-space: pre-wrap;">{{ incidente.descricao_problema }}</p>
+    </div>
+
+    <div class="update-form">
+        <h3>Atualizar Status do Incidente</h3>
+        <form method="POST">
+            <div style="margin-bottom: 1rem;">
+                <label for="novo_status" style="display: block; margin-bottom: 5px;"><strong>Novo Status</strong></label>
+                <select id="novo_status" name="novo_status" class="form-input">
+                    <option value="Recebido" {% if incidente.status == 'Recebido' %}selected{% endif %}>Recebido</option>
+                    <option value="Em Análise" {% if incidente.status == 'Em Análise' %}selected{% endif %}>Em Análise</option>
+                    <option value="Diagnóstico Enviado" {% if incidente.status == 'Diagnóstico Enviado' %}selected{% endif %}>Diagnóstico Enviado</option>
+                </select>
+            </div>
+            <button type="submit" class="brand-button">Salvar Novo Status</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

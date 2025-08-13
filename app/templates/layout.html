@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dops Sentinela</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; background-color: #f9fafb; color: #1f2937; }
+        main { max-width: 1200px; margin: 2rem auto; padding: 2rem; }
+        .flash { background: #dbeafe; color: #1e40af; padding: 1em; border: 1px solid #93c5fd; border-radius: 8px; margin-bottom: 1em; list-style: none;}
+        nav { background: #fff; padding: 1em 2em; border-bottom: 1px solid #e5e7eb; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        nav a { margin-right: 1em; text-decoration: none; font-weight: 600; color: #374151; }
+        nav a:hover { color: #00A9E0; }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <header>
+        <nav>
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('main.redirecionar_hub') }}">Meu Painel</a> | 
+                <a href="{{ url_for('main.logout') }}">Sair</a>
+            {% else %}
+                <a href="{{ url_for('main.login') }}">Login</a>
+            {% endif %}
+        </nav>
+    </header>
+    
+    <main>
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <ul class="flash">
+            {% for message in messages %}
+                <li>{{ message }}</li>
+            {% endfor %}
+            </ul>
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

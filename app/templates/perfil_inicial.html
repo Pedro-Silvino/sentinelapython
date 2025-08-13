@@ -1,0 +1,27 @@
+{% extends "layout.html" %}
+
+{% block content %}
+    <h2>Complete seu Perfil</h2>
+    <p>Para personalizar sua experiência, precisamos de mais algumas informações sobre sua empresa.</p>
+    
+    <form method="POST" action="{{ url_for('main.completar_perfil') }}">
+        <div style="margin-bottom: 1em;">
+            <label for="nome_empresa">Nome da Empresa:</label><br>
+            <input type="text" id="nome_empresa" name="nome_empresa" required size="50">
+        </div>
+        <div style="margin-bottom: 1em;">
+            <label for="numero_funcionarios">Número de Funcionários:</label><br>
+            <input type="text" id="numero_funcionarios" name="numero_funcionarios" required size="50">
+        </div>
+        <div style="margin-bottom: 1em;">
+            <label for="nicho">Nicho de Mercado:</label><br>
+            <input type="text" id="nicho" name="nicho" required size="50">
+        </div>
+        <div style="margin-bottom: 1em;">
+            <label for="sub_nicho">Sub-nicho (se aplicável):</label><br>
+            <input type="text" id="sub_nicho" name="sub_nicho" size="50">
+        </div>
+        <br>
+        <button type="submit">Salvar e Iniciar Diagnóstico</button>
+    </form>
+{% endblock %}

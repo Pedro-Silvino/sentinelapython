@@ -1,0 +1,62 @@
+{
+    "Nome": {
+        "Ana Silva": "nad7d631",
+        "Bruno Costa": "n24cb06d",
+        "Carla Souza": "nac4f5db",
+        "Daniel Oliveira": "n3d8bd60",
+        "Elisa Pereira": "neb758b0",
+        "Felipe Ramos": "nc1c5cd1",
+        "Gabriela Martins": "nc94fcf9",
+        "Hugo Fernandes": "nfe19aef",
+        "Isabela Rocha": "n32537b2",
+        "João Almeida": "n446cdad"
+    },
+    "Email": {
+        "ana.silva@email.com": "ec89d55c",
+        "bruno.costa@email.com": "e7a9b375",
+        "carla.souza@email.com": "e59cc41e",
+        "daniel.oliveira@email.com": "ee43192d",
+        "elisa.pereira@email.com": "ed081118",
+        "felipe.ramos@email.com": "e6075c9d",
+        "gabriela.martins@email.com": "e35c40ed",
+        "hugo.fernandes@email.com": "ef44a31d",
+        "isabela.rocha@email.com": "ea571b58",
+        "joao.almeida@email.com": "e2b65cb9"
+    },
+    "CPF": {
+        "123.456.789-00": "cf788964",
+        "987.654.321-11": "c6bc7acd",
+        "456.789.123-22": "c3e7939b",
+        "789.123.456-33": "c60e7b90",
+        "321.654.987-44": "c3448f9f",
+        "654.321.987-55": "c9dcac8f",
+        "147.258.369-66": "c7ecad2c",
+        "369.147.258-77": "cb48f030",
+        "258.369.147-88": "ccaed919",
+        "159.357.456-99": "cf36095c"
+    },
+    "Telefone": {
+        "(11) 91234-5678": "tca1e94c",
+        "(21) 99876-5432": "tdbd18f2",
+        "(31) 93456-7890": "t4f0199a",
+        "(41) 91234-8765": "tda00977",
+        "(51) 97654-3210": "t2d6c713",
+        "(61) 91234-1234": "t92f790f",
+        "(71) 98765-4321": "ta83affe",
+        "(81) 91234-5678": "t47fa034",
+        "(91) 98765-8765": "tf3d6fc8",
+        "(31) 93456-1234": "t5904ac9"
+    },
+    "Endereço": {
+        "Rua A, 123, São Paulo": "e4144a22",
+        "Avenida B, 456, Rio de Janeiro": "ed17eebc",
+        "Rua C, 789, Belo Horizonte": "eea989bc",
+        "Rua D, 321, Curitiba": "efba3f7d",
+        "Rua E, 654, Porto Alegre": "e57312bc",
+        "Avenida F, 987, Brasília": "ea5c00f1",
+        "Rua G, 159, Salvador": "ec83ae60",
+        "Rua H, 753, Recife": "eb6eacf1",
+        "Rua I, 852, Belém": "e4270917",
+        "Rua J, 456, Belo Horizonte": "e807ecc6"
+    }
+}

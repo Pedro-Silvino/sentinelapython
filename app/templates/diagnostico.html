@@ -1,0 +1,343 @@
+{% extends "layout.html" %}
+
+{% block head %}
+    {{ super() }} <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { 
+            --brand-blue: #00A9E0; 
+            --brand-dark-blue: #0D263E;
+            --brand-light-blue: #e0f2fe;
+            --brand-border: #e5e7eb;
+            --brand-text-dark: #111827;
+            --brand-text-light: #4b5563;
+        }
+        html { scroll-behavior: smooth; }
+        .main-container {
+            max-width: 56rem;
+            margin: 2rem auto;
+            background-color: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            overflow: hidden;
+        }
+        .header {
+            background-color: var(--brand-dark-blue);
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .header img { height: 2.5rem; }
+        .header h1 { color: white; font-size: 1.5rem; font-weight: 800; }
+        .header p { color: #d1d5db; font-size: 0.875rem; }
+        .step { 
+            transition: opacity 0.4s ease-out, transform 0.4s ease-out; 
+            will-change: opacity, transform;
+        }
+        .step-hidden { opacity: 0; transform: translateY(20px); position: absolute; pointer-events: none; width: calc(100% - 4rem); }
+        .step-active { opacity: 1; transform: translateY(0); position: relative; }
+        .form-input { 
+            width: 100%; 
+            background-color: #f9fafb; 
+            border: 1px solid var(--brand-border); 
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--brand-blue);
+            box-shadow: 0 0 0 2px var(--brand-light-blue);
+        }
+        .brand-button, .secondary-button {
+            font-weight: 700;
+            padding: 0.875rem 2rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease-out;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .brand-button {
+            background-color: var(--brand-blue);
+            color: white;
+        }
+        .brand-button:hover { background-color: #0095c7; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .brand-button:disabled { background-color: #9ca3af; cursor: not-allowed; transform: none; box-shadow: none; }
+        .secondary-button {
+            background-color: transparent;
+            color: #6b7280;
+            border: 1px solid var(--brand-border);
+        }
+        .secondary-button:hover {
+            background-color: #f9fafb;
+            border-color: #d1d5db;
+        }
+        .option-button {
+            width: 100%;
+            text-align: left;
+            padding: 1.25rem;
+            border: 2px solid var(--brand-border);
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.2s ease-out;
+            background-color: white;
+        }
+        .option-button:hover {
+            border-color: var(--brand-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .option-button.selected {
+            background-color: var(--brand-light-blue);
+            color: var(--brand-text-dark);
+            border-color: var(--brand-blue);
+            font-weight: 700;
+        }
+        .report-card, .case-card {
+            background-color: #f9fafb;
+            border: 1px solid var(--brand-border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            transition: all 0.3s ease-out;
+        }
+        .report-card:hover, .case-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px -5px rgb(0 0 0 / 0.1);
+        }
+        .recommendation-card {
+             border: 1px solid var(--brand-border);
+             border-radius: 1rem;
+             overflow: hidden;
+             transition: all 0.3s ease-out;
+        }
+        .recommendation-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px -5px rgb(0 0 0 / 0.1);
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+            opacity: 0;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+{% endblock %}
+
+
+{% block content %}
+<main class="main-container">
+    <header class="header">
+        <img src="{{ logo_base64 }}" alt="Data Dops Logo">
+        <div>
+            <h1>Diagnóstico Inteligente LGPD</h1>
+            <p>by Data Dops</p>
+        </div>
+    </header>
+    <div class="p-8 relative min-h-[500px]">
+        <div id="progress-container" class="mb-8 hidden">
+            <div class="flex justify-between mb-2"><span id="progress-text" class="text-sm font-semibold text-gray-600"></span><span id="progress-percentage" class="text-sm font-bold text-gray-800"></span></div>
+            <div class="w-full bg-gray-200 rounded-full h-2.5"><div id="progress-bar" class="h-2.5 rounded-full" style="width: 0%; background-color: var(--brand-blue); transition: width 0.5s ease;"></div></div>
+        </div>
+
+        <div id="step-0" class="step step-active">
+            <h2 class="text-2xl font-bold text-center text-gray-800 mb-2">Inicie seu Diagnóstico LGPD</h2>
+            <p class="text-gray-600 mb-8 text-center">Preencha os dados abaixo para uma análise personalizada.</p>
+            <form id="initial-form" class="max-w-xl mx-auto">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                    <div><label for="companyName" class="block mb-1 text-sm font-medium text-gray-700">Nome da Empresa</label><input type="text" id="companyName" class="form-input" required value="{{ current_user.nome_empresa or '' }}"></div>
+                    <div><label for="companyContact" class="block mb-1 text-sm font-medium text-gray-700">Seu E-mail</label><input type="email" id="companyContact" class="form-input" required value="{{ current_user.email }}" readonly></div>
+                    <div><label for="employeeCount" class="block mb-1 text-sm font-medium text-gray-700">Nº de Funcionários</label><select id="employeeCount" class="form-input" required><option value="">Selecione</option><option>1-10</option><option>11-50</option><option>51-200</option><option>201-1000</option><option>1000+</option></select></div>
+                    <div><label for="companySector" class="block mb-1 text-sm font-medium text-gray-700">Setor de atuação</label><select id="companySector" class="form-input" required><option value="">Selecione</option><option>Tecnologia</option><option>Saúde</option><option>Financeiro</option><option>Varejo</option><option>Educação</option><option>Marketing</option><option>Outro</option></select></div>
+                    <div class="md:col-span-2"><label for="companyGoal" class="block mb-1 text-sm font-medium text-gray-700">O que você busca?</label><select id="companyGoal" class="form-input" required><option value="">Selecione um objetivo</option><option>Entender meus riscos</option><option>Iniciar um projeto de adequação</option><option>Realizar uma auditoria</option><option>Validar conformidade atual</option><option>Outro</option></select></div>
+                </div>
+                <div class="text-center mt-8"><button type="submit" class="brand-button">Iniciar Diagnóstico</button></div>
+            </form>
+        </div>
+        
+        <div id="questions-container"></div>
+        <div id="step-final" class="step step-hidden">
+             <p class="text-center font-semibold text-lg text-gray-600">Processando e salvando seu relatório... Por favor, aguarde.</p>
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+
+{% block scripts %}
+    {{ super() }} <script>
+        let questions = [];
+        let currentStep = 0;
+        let companyData = {};
+        let userAnswers = {};
+
+        const initialForm = document.getElementById('initial-form');
+        const questionsContainer = document.getElementById('questions-container');
+        const finalStepContainer = document.getElementById('step-final');
+        
+        document.getElementById('employeeCount').value = "{{ current_user.numero_funcionarios or '' }}";
+        document.getElementById('companySector').value = "{{ current_user.nicho or '' }}";
+
+        initialForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const startButton = initialForm.querySelector('button');
+            startButton.disabled = true;
+            startButton.innerHTML = `<svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg><span>Carregando...</span>`;
+
+            companyData = {
+                companyName: document.getElementById('companyName').value,
+                companyContact: document.getElementById('companyContact').value,
+                employeeCount: document.getElementById('employeeCount').value,
+                companySector: document.getElementById('companySector').value,
+                companyGoal: document.getElementById('companyGoal').value
+            };
+
+            try {
+                const response = await fetch("{{ url_for('main.start_diagnostic') }}", {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(companyData)
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    questions = data;
+                    userAnswers = {};
+                    buildQuestionSteps();
+                    goToStep(1);
+                } else {
+                    alert(`Erro: ${data.error || 'Erro desconhecido'}`);
+                }
+            } catch (error) {
+                alert('Erro de conexão com o servidor.');
+                console.error(error);
+            } finally {
+                startButton.disabled = false;
+                startButton.innerHTML = 'Iniciar Diagnóstico';
+            }
+        });
+
+        async function selectAnswer(questionId, risk, buttonElement) {
+            userAnswers[questionId] = risk;
+            buttonElement.parentElement.querySelectorAll('.option-button').forEach(btn => btn.classList.remove('selected'));
+            buttonElement.classList.add('selected');
+
+            try {
+                await fetch("{{ url_for('main.submit_answer') }}", {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ questionId, risk })
+                });
+                
+                setTimeout(() => {
+                    if (currentStep < questions.length) {
+                        goToStep(currentStep + 1);
+                    } else {
+                        showResults();
+                    }
+                }, 250);
+
+            } catch (error) {
+                alert('Erro ao salvar resposta.');
+                console.error(error);
+            }
+        }
+
+        async function showResults() {
+            goToStep('final');
+            try {
+                const response = await fetch("{{ url_for('main.process_report') }}", {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+                const data = await response.json();
+                if (data.status === 'sucesso') {
+                    window.location.href = data.redirect_url;
+                } else {
+                    alert(`Erro ao processar relatório: ${data.error}`);
+                }
+            } catch (error) {
+                alert('Erro de conexão ao processar relatório.');
+                console.error(error);
+            }
+        }
+
+        function buildQuestionSteps() {
+            questionsContainer.innerHTML = '';
+            questions.forEach((q, index) => {
+                const stepDiv = document.createElement('div');
+                stepDiv.id = `step-${index + 1}`;
+                stepDiv.className = 'step step-hidden';
+                
+                let optionsHtml = q.options.map(o => 
+                    `<button type="button" class="option-button" onclick="selectAnswer('${q.id}', ${o.risk}, this)">${o.text}</button>`
+                ).join('');
+
+                const backButtonHtml = index > 0 
+                    ? `<button type="button" onclick="goToStep(${index})" class="secondary-button mt-4">Voltar</button>` 
+                    : '';
+
+                stepDiv.innerHTML = `
+                    <p class="text-sm font-semibold mb-2 text-sky-600">${q.category}</p>
+                    <h2 class="text-2xl font-bold mb-6 text-gray-800">${q.text}</h2>
+                    <div class="space-y-4">${optionsHtml}</div>
+                    <div class="mt-6">${backButtonHtml}</div>`;
+                questionsContainer.appendChild(stepDiv);
+            });
+        }
+
+        function goToStep(stepIndex) {
+            const currentActive = document.querySelector('.step-active');
+            if (currentActive) {
+                currentActive.classList.remove('step-active');
+                currentActive.classList.add('step-hidden');
+            }
+            
+            const nextStep = document.getElementById(`step-${stepIndex}`);
+            if (nextStep) {
+                nextStep.classList.remove('step-hidden');
+                nextStep.classList.add('step-active');
+                currentStep = stepIndex;
+
+                const currentQuestionId = questions[currentStep - 1]?.id;
+                if(currentQuestionId && userAnswers[currentQuestionId] !== undefined) {
+                    const buttons = nextStep.querySelectorAll('.option-button');
+                    const questionData = questions.find(q => q.id === currentQuestionId);
+                    const answerIndex = questionData.options.findIndex(opt => opt.risk === userAnswers[currentQuestionId]);
+                    if(answerIndex > -1) {
+                        buttons[answerIndex].classList.add('selected');
+                    }
+                }
+                updateProgress();
+            } else if (stepIndex === 'final') {
+                 document.getElementById('step-final').classList.remove('step-hidden');
+                 document.getElementById('step-final').classList.add('step-active');
+                 document.getElementById('progress-container').classList.add('hidden');
+            }
+        }
+        
+        function updateProgress() {
+            const progressContainer = document.getElementById('progress-container');
+            if (currentStep > 0 && currentStep <= questions.length) {
+                progressContainer.classList.remove('hidden');
+                const percentage = Math.round(((currentStep -1) / questions.length) * 100);
+                document.getElementById('progress-text').innerText = `Pergunta ${currentStep} de ${questions.length}`;
+                document.getElementById('progress-bar').style.width = `${percentage}%`;
+                document.getElementById('progress-percentage').innerText = `${percentage}%`;
+            } else {
+                progressContainer.classList.add('hidden');
+            }
+        }
+    </script>
+{% endblock %}

@@ -1,0 +1,226 @@
+{% extends "dashboard_layout.html" %}
+
+{% block head %}
+    {{ super() }}
+    <link href="https://unpkg.com/heroicons@2.1.3/24/outline/css/heroicons.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --sidebar-bg: #0D263E;
+            --main-bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --accent-color: #00A9E0;
+        }
+        body { font-family: 'Inter', sans-serif; }
+        .dashboard-grid { 
+            display: grid; 
+            grid-template-columns: 260px 1fr; 
+            min-height: 100vh;
+        }
+        .sidebar { background-color: var(--sidebar-bg); color: #94a3b8; padding: 1.5rem; display: flex; flex-direction: column; }
+        .sidebar-header { text-align: center; border-bottom: 1px solid #334155; padding-bottom: 1.5rem; }
+        .sidebar-header .avatar { width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 1rem; background-color: var(--accent-color); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; color: white; font-weight: bold; }
+        .sidebar-header h3 { font-weight: bold; color: white; font-size: 1.1rem; line-height: 1.2; word-wrap: break-word; }
+        .sidebar-nav { margin-top: 1.5rem; }
+        .sidebar-nav a { display: flex; align-items: center; gap: 0.75rem; padding: 0.85rem 1rem; border-radius: 0.5rem; transition: all 0.2s; font-weight: 500; cursor: pointer; text-decoration: none; }
+        .sidebar-nav a.active, .sidebar-nav a:not(.locked):hover { background-color: #1e293b; color: white; }
+        .sidebar-nav a.locked { color: #475569; }
+        .metric-card { background-color: var(--card-bg); border-radius: 1rem; padding: 1.5rem; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05); }
+        .tab-button { padding-bottom: 0.5rem; font-weight: 600; border-bottom: 4px solid transparent; color: var(--text-secondary); transition: all 0.2s; cursor: pointer; }
+        .tab-button.active { border-color: var(--accent-color); color: var(--text-primary); }
+        .task-item.completed label { text-decoration: line-through; color: #9ca3af; }
+        .task-list { list-style: none; padding: 0; }
+        .task-item { margin-bottom: 1rem; border: 1px solid #e5e7eb; padding: 1.5rem; border-radius: 8px; display: flex; align-items: center; background-color: var(--card-bg); }
+        .task-item input { width: 1.25rem; height: 1.25rem; margin-right: 1.5rem; flex-shrink: 0; accent-color: var(--accent-color); }
+        .form-input { width: 100%; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 0.375rem; padding: 0.5rem 0.75rem; }
+        .brand-button { display: inline-flex; justify-content: center; padding: 0.5rem 1rem; border: 1px solid transparent; font-size: 0.875rem; font-weight: 500; border-radius: 0.375rem; color: white; background-color: var(--sidebar-bg); }
+        .status-badge { padding: 2px 8px; border-radius: 99px; font-size: 0.75rem; font-weight: 600; text-transform: capitalize; }
+        .status-aberta { background-color: #ffedd5; color: #9a3412; }
+        .status-em_andamento { background-color: #dbeafe; color: #1e40af; }
+        .status-concluida { background-color: #dcfce7; color: #166534; }
+        .emergency-button {
+            background-color: #ef4444; color: white; font-weight: 700; padding: 1rem 1.5rem; border-radius: 0.75rem; transition: all 0.2s ease; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+        }
+        .emergency-button:hover { background-color: #dc2626; box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="avatar">{{ current_user.nome_empresa[0] | upper if current_user.nome_empresa else 'N' }}</div>
+            <h3 class="mt-2">{{ current_user.nome_empresa or 'Minha Empresa' }}</h3>
+        </div>
+        <nav class="sidebar-nav mt-6 space-y-2">
+            <a href="{{ url_for('main.dashboard') }}" class="active"><i class="hi-outline hi-chart-pie"></i> Dashboard</a>
+            
+            {% if current_user.has_active_subscription() %}
+                <a href="{{ url_for('main.consultoria_dpo') }}"><i class="hi-outline hi-chat-bubble-left-right"></i> Consultoria DPO</a>
+                
+                {% if current_user.assinatura.plano_id in ['price_497_mensal', 'price_997_anual'] %}
+                    <a href="{{ url_for('main.meus_incidentes') }}"><i class="hi-outline hi-shield-exclamation"></i> Meus Incidentes</a>
+                    <a href="{{ url_for('main.anonimizador') }}"><i class="hi-outline hi-eye-slash"></i> Anonimizador</a>
+                {% else %}
+                    <a onclick="showUpsellPopup()" class="locked" style="color: #475569;"><i class="hi-outline hi-shield-exclamation"></i> Meus Incidentes <span class="text-xs ml-auto">🔒</span></a>
+                    <a onclick="showUpsellPopup()" class="locked" style="color: #475569;"><i class="hi-outline hi-eye-slash"></i> Anonimizador <span class="text-xs ml-auto">🔒</span></a>
+                {% endif %}
+                <a href="#"><i class="hi-outline hi-academic-cap"></i> Treinamentos</a>
+            {% else %}
+                <div>
+                    <a onclick="showUpsellPopup()" class="locked" style="color: #475569;"><i class="hi-outline hi-chat-bubble-left-right"></i> Consultoria DPO <span class="text-xs ml-auto">🔒</span></a>
+                    <a onclick="showUpsellPopup()" class="locked" style="color: #475569;"><i class="hi-outline hi-shield-exclamation"></i> Meus Incidentes <span class="text-xs ml-auto">🔒</span></a>
+                    <a onclick="showUpsellPopup()" class="locked" style="color: #475569;"><i class="hi-outline hi-eye-slash"></i> Anonimizador <span class="text-xs ml-auto">🔒</span></a>
+                    <a onclick="showUpsellPopup()" class="locked" style="color: #475569;"><i class="hi-outline hi-academic-cap"></i> Treinamentos <span class="text-xs ml-auto">🔒</span></a>
+                </div>
+            {% endif %}
+            
+            <a href="{{ url_for('main.configuracoes') }}"><i class="hi-outline hi-cog-6-tooth"></i> Configurações</a>
+        </nav>
+        <div class="mt-auto pt-6 border-t border-slate-700">
+            <a href="{{ url_for('main.logout') }}"><i class="hi-outline hi-arrow-left-on-rectangle"></i> Sair</a>
+        </div>
+    </aside>
+
+    <main class="py-8 px-10">
+        <div class="flex justify-between items-start mb-6">
+            <div>
+                <h2 class="text-3xl font-bold text-slate-800">Dashboard Analítico</h2>
+                <p class="text-slate-500 mt-1">Sua visão geral de conformidade e segurança.</p>
+            </div>
+            {% if current_user.assinatura and current_user.assinatura.plano_id in ['price_497_mensal', 'price_997_anual'] %}
+                <a href="{{ url_for('main.meus_incidentes') }}" class="emergency-button">
+                    <i class="hi-solid hi-shield-exclamation text-xl"></i>
+                    <span>Reportar Incidente</span>
+                </a>
+            {% endif %}
+        </div>
+        
+        <div class="grid md:grid-cols-5 gap-6 my-6">
+            <div id="score-card" class="metric-card"><h4 class="font-semibold text-slate-500">Score de Maturidade</h4><p class="text-4xl font-bold text-slate-800 mt-2">{{ score_atual }}</p></div>
+            <div id="progress-card" class="metric-card"><h4 class="font-semibold text-slate-500">Progresso do Plano</h4><p class="text-4xl font-bold text-slate-800 mt-2">{{ progresso }}%</p></div>
+            <div class="metric-card"><h4 class="font-semibold text-slate-500">Tickets DPO</h4><p class="text-4xl font-bold text-slate-800 mt-2">{{ current_user.tickets_dpo.count() }}</p><span class="text-xs text-slate-500">{{ tickets_respondidos }} respondido(s)</span></div>
+            <div class="metric-card"><h4 class="font-semibold text-slate-500">Incidentes Abertos</h4><p class="text-4xl font-bold text-slate-800 mt-2">{{ incidentes_abertos }}</p></div>
+            <div class="metric-card">
+                <h4 class="font-semibold text-slate-500">Status da Assinatura</h4>
+                {% if current_user.has_active_subscription() %}
+                    <p class="text-xl font-bold mt-2 text-green-500">Ativa</p>
+                    <p class="text-xs text-slate-400">{{ current_user.assinatura.plano_id }}</p>
+                {% else %}
+                    <p class="text-xl font-bold mt-2 text-red-500">Inativa</p>
+                    <a href="{{ url_for('main.planos') }}" class="text-sm font-bold text-sky-600 hover:underline cursor-pointer">Ver Planos</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="md:col-span-3 bg-white p-6 rounded-xl shadow-sm">
+            <div class="border-b border-slate-200 mb-6"><nav class="flex space-x-6" id="tabs"><button class="tab-button active" onclick="switchTab('plano_acao')">Plano de Ação</button><button class="tab-button" onclick="switchTab('gestao_dsr')">Gestão de Solicitações</button></nav></div>
+            
+            <div id="tab-plano_acao" class="tab-content">
+                <ul class="task-list">
+                    {% if diagnostico_info and diagnostico_info.tarefas.count() > 0 %}
+                        {% for tarefa in diagnostico_info.tarefas %}
+                        <li class="task-item {% if tarefa.status == 'concluida' %}completed{% endif %}">
+                            <input type="checkbox" id="task-{{ tarefa.id }}" onchange="updateTaskStatus({{ tarefa.id }}, this.checked)" {% if tarefa.status == 'concluida' %}checked{% endif %}>
+                            <label for="task-{{ tarefa.id }}">{{ tarefa.descricao }}</label>
+                        </li>
+                        {% endfor %}
+                    {% else %}
+                        <li class="text-center text-slate-500 py-4">Parabéns! Nenhuma tarefa pendente no seu plano de ação.</li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <div id="tab-gestao_dsr" class="tab-content hidden">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">Registrar Nova Solicitação de Titular</h3>
+                <form id="dsr-form" class="bg-slate-50 p-6 rounded-xl grid md:grid-cols-2 gap-6">
+                    <div><label for="email_titular" class="block text-sm font-medium text-gray-700">E-mail do Titular</label><input type="email" id="email_titular" class="mt-1 block w-full form-input" required></div>
+                    <div><label for="tipo_solicitacao" class="block text-sm font-medium text-gray-700">Tipo</label><select id="tipo_solicitacao" class="mt-1 block w-full form-input" required><option>Acesso</option><option>Correção</option><option>Anonimização</option><option>Exclusão</option><option>Outra</option></select></div>
+                    <div class="col-span-2"><label for="detalhes" class="block text-sm font-medium text-gray-700">Detalhes</label><textarea id="detalhes" rows="3" class="mt-1 block w-full form-input"></textarea></div>
+                    <div class="col-span-2 text-right"><button type="submit" class="brand-button">Registrar</button></div>
+                </form>
+                <h3 class="text-xl font-bold text-gray-800 mt-10 mb-4">Histórico de Solicitações</h3>
+                <div class="overflow-x-auto"><table class="w-full text-sm text-left text-gray-500"><thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th class="px-6 py-3">Protocolo</th><th class="px-6 py-3">Email</th><th class="px-6 py-3">Tipo</th><th class="px-6 py-3">Status Atual</th><th class="px-6 py-3">Ações</th></tr></thead><tbody>
+                {% for s in solicitacoes %}
+                <tr class="bg-white border-b"><td class="px-6 py-4 font-mono">{{ s.protocolo }}</td><td class="px-6 py-4">{{ s.email_titular }}</td><td class="px-6 py-4">{{ s.tipo_solicitacao }}</td><td class="px-6 py-4"><span class="status-badge status-{{s.status}}">{{ s.status.replace('_', ' ') }}</span></td><td class="px-6 py-4"><button onclick="showDsrLogModal({{ s.id }})" class="font-medium text-sky-600 hover:underline">Ver/Atualizar</button></td></tr>
+                {% else %}<tr><td colspan="5" class="px-6 py-4 text-center">Nenhuma solicitação registrada.</td></tr>{% endfor %}
+                </tbody></table></div>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function switchTab(tabId) { document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden')); document.getElementById(`tab-${tabId}`).classList.remove('hidden'); document.querySelectorAll('#tabs .tab-button').forEach(b => b.classList.remove('active')); event.target.classList.add('active'); }
+        
+        async function updateTaskStatus(taskId, isChecked) {
+            try {
+                const response = await fetch("{{ url_for('main.update_task_status') }}", { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ task_id: taskId, is_checked: isChecked }) });
+                if (!response.ok) throw new Error('Falha na atualização.');
+                const data = await response.json();
+                if (data.status === 'sucesso') {
+                    document.querySelector('#progress-card p').textContent = data.novo_progresso + '%';
+                    document.querySelector('#score-card p').textContent = data.novo_score;
+                    
+                    const taskItem = document.getElementById(`task-${taskId}`).parentElement;
+                    if (isChecked) taskItem.classList.add('completed'); else taskItem.classList.remove('completed');
+                    
+                    if (data.novo_progresso >= 100) { showCompletionPopup(); }
+                } else { document.getElementById(`task-${taskId}`).checked = !isChecked; }
+            } catch (error) { console.error('Erro:', error); document.getElementById(`task-${taskId}`).checked = !isChecked; }
+        }
+        
+        document.getElementById('dsr-form')?.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const formData = { email_titular: document.getElementById('email_titular').value, tipo_solicitacao: document.getElementById('tipo_solicitacao').value, detalhes: document.getElementById('detalhes').value };
+            try {
+                const response = await fetch("{{ url_for('main.create_dsr') }}", { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(formData) });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.mensagem || 'Erro desconhecido.');
+                Swal.fire({ title: 'Sucesso!', text: result.mensagem, icon: 'success' }).then(() => { window.location.reload(); });
+            } catch (error) { Swal.fire({ title: 'Erro!', text: error.message, icon: 'error' }); }
+        });
+
+        async function showDsrLogModal(solicitacaoId) {
+            const logsResponse = await fetch(`/api/dsr/get_logs/${solicitacaoId}`);
+            const logs = await logsResponse.json();
+            let logsHtml = logs.map(log => `<div class="text-xs text-slate-500 border-b py-1">${log.timestamp}: ${log.acao}</div>`).join('');
+            const { value: formValues } = await Swal.fire({
+                title: 'Atualizar e Registrar Ação',
+                html: `<div class="text-left mb-4"><h4 class="font-bold">Histórico Imutável</h4><div class="text-left text-sm max-h-40 overflow-y-auto p-2 bg-slate-50 rounded mt-2">${logsHtml || 'Nenhum log anterior.'}</div></div><select id="swal-status" class="swal2-select"><option value="">-- Manter Status --</option><option value="em_andamento">Em Andamento</option><option value="concluida">Concluída</option></select><textarea id="swal-anotacao" class="swal2-textarea" placeholder="Adicione uma nota sobre a atualização..."></textarea>`,
+                focusConfirm: false, showCancelButton: true, confirmButtonText: 'Salvar', cancelButtonText: 'Cancelar',
+                preConfirm: () => ({ novo_status: document.getElementById('swal-status').value, anotacao: document.getElementById('swal-anotacao').value })
+            });
+            if (formValues && (formValues.novo_status || formValues.anotacao)) {
+                try {
+                    const response = await fetch("{{ url_for('main.add_dsr_log') }}", { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ solicitacao_id: solicitacaoId, ...formValues }) });
+                    const result = await response.json();
+                    if (response.ok) Swal.fire('Sucesso!', result.mensagem, 'success').then(() => window.location.reload()); else Swal.fire('Erro!', result.mensagem, 'error');
+                } catch (error) { Swal.fire('Erro de Conexão', 'Não foi possível se comunicar com o servidor.', 'error'); }
+            }
+        }
+
+        function showCompletionPopup() {
+            Swal.fire({
+                icon: 'success', title: '<strong class="text-2xl">Parabéns! Plano de Ação Concluído!</strong>',
+                html: `<p class="text-left my-4">Você demonstrou um comprometimento incrível com a privacidade. O próximo passo é manter sua empresa protegida e em conformidade contínua.</p><p class="text-left my-4 font-semibold">Desbloqueie todo o potencial do Dops Sentinela com uma assinatura.</p>`,
+                showCloseButton: true, confirmButtonText: 'Ver Planos de Assinatura', confirmButtonColor: '#0D263E'
+            }).then((result) => { if (result.isConfirmed) { window.location.href = "{{ url_for('main.planos') }}"; } });
+        }
+
+        function showUpsellPopup() {
+            Swal.fire({
+                icon: 'info', title: '<strong class="text-2xl">Desbloqueie seu Potencial Máximo</strong>',
+                html: `<p class="text-left my-4">Com uma assinatura, você ganha acesso a ferramentas essenciais para uma gestão de privacidade completa:</p><ul class="list-disc list-inside text-left space-y-2"><li><strong>Consultoria DPO:</strong> Fale com nossos especialistas.</li><li><strong>Gestão de Incidentes:</strong> Acione nossa equipe de emergência.</li><li><strong>Anonimizador de Dados:</strong> Proteja dados para usar com IA e BI.</li></ul>`,
+                showCloseButton: true, showCancelButton: true, focusConfirm: false, confirmButtonText: 'Ver Planos!', cancelButtonText: 'Agora não', confirmButtonColor: '#00A9E0'
+            }).then((result) => { if (result.isConfirmed) { window.location.href = "{{ url_for('main.planos') }}"; } });
+        }
+    </script>
+{% endblock %}

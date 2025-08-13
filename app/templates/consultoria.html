@@ -1,0 +1,119 @@
+{% extends "dashboard_layout.html" %}
+
+{% block head %}
+    {{ super() }}
+    <link href="https://unpkg.com/heroicons@2.1.3/24/outline/css/heroicons.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --sidebar-bg: #0D263E;
+            --main-bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --accent-color: #00A9E0;
+        }
+        body { font-family: 'Inter', sans-serif; }
+        .dashboard-grid { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+        /* --- Sidebar (reutilizando estilos do dashboard) --- */
+        .sidebar { background-color: var(--sidebar-bg); color: #94a3b8; padding: 1.5rem; display: flex; flex-direction: column; }
+        .sidebar-header { text-align: center; border-bottom: 1px solid #334155; padding-bottom: 1.5rem; }
+        .sidebar-header .avatar { width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 1rem; background-color: var(--accent-color); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; color: white; font-weight: bold; }
+        .sidebar-header h3 { font-weight: bold; color: white; font-size: 1.1rem; line-height: 1.2; word-wrap: break-word; }
+        .sidebar-nav { margin-top: 1.5rem; }
+        .sidebar-nav a { display: flex; align-items: center; gap: 0.75rem; padding: 0.85rem 1rem; border-radius: 0.5rem; transition: all 0.2s; font-weight: 500; text-decoration: none; }
+        .sidebar-nav a.active, .sidebar-nav a:hover { background-color: #1e293b; color: white; }
+        .sidebar-nav i { font-size: 1.25rem; }
+        /* --- Estilos para Tickets --- */
+        .ticket-list-item {
+            background-color: var(--card-bg);
+            border: 1px solid #e5e7eb;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .ticket-list-item:hover {
+            border-color: var(--accent-color);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+        .status-Aberto { background-color: #ffedd5; color: #9a3412; }
+        .status-Em-Análise { background-color: #dbeafe; color: #1e40af; }
+        .status-Respondido { background-color: #dcfce7; color: #166534; }
+        .status-Fechado { background-color: #e5e7eb; color: #4b5563; }
+        .form-input { width: 100%; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 0.375rem; padding: 0.75rem; }
+        .brand-button { display: inline-flex; justify-content: center; padding: 0.75rem 1.5rem; border: 0; font-weight: 600; border-radius: 0.375rem; color: white; background-color: var(--sidebar-bg); }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="avatar">{{ current_user.nome_empresa[0] | upper if current_user.nome_empresa else 'N' }}</div>
+            <h3 class="mt-2">{{ current_user.nome_empresa or 'Minha Empresa' }}</h3>
+        </div>
+        <nav class="sidebar-nav mt-6 space-y-2">
+            <a href="{{ url_for('main.dashboard') }}"><i class="hi-outline hi-chart-pie"></i> Dashboard</a>
+            <a href="{{ url_for('main.consultoria_dpo') }}" class="active"><i class="hi-outline hi-chat-bubble-left-right"></i> Consultoria DPO</a>
+            <a href="{{ url_for('main.configuracoes') }}"><i class="hi-outline hi-cog-6-tooth"></i> Configurações</a>
+        </nav>
+        <div class="mt-auto pt-6 border-t border-slate-700">
+            <a href="{{ url_for('main.logout') }}"><i class="hi-outline hi-arrow-left-on-rectangle"></i> Sair</a>
+        </div>
+    </aside>
+
+    <main class="py-8 px-10">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-3xl font-bold text-slate-800">Consultoria DPO as a Service</h2>
+            <button onclick="document.getElementById('new-ticket-form').classList.toggle('hidden')" class="brand-button">Falar com Especialista</button>
+        </div>
+
+        <div id="new-ticket-form" class="hidden mb-8 bg-white p-6 rounded-xl shadow-sm">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">Abrir Novo Ticket</h3>
+            <form method="POST" action="{{ url_for('main.consultoria_dpo') }}">
+                <div class="mb-4">
+                    <label for="titulo" class="block text-sm font-medium text-gray-700 mb-1">Assunto Principal</label>
+                    <input type="text" id="titulo" name="titulo" class="form-input" required>
+                </div>
+                <div class="mb-4">
+                    <label for="mensagem" class="block text-sm font-medium text-gray-700 mb-1">Sua Dúvida</label>
+                    <textarea id="mensagem" name="mensagem" rows="4" class="form-input" required></textarea>
+                </div>
+                <div class="text-right">
+                    <button type="submit" class="brand-button">Enviar Ticket</button>
+                </div>
+            </form>
+        </div>
+
+        <h3 class="text-xl font-bold text-gray-800 mb-4">Meus Tickets</h3>
+        <div class="space-y-4">
+            {% for ticket in tickets %}
+                <div class="ticket-list-item">
+                    <div class="flex justify-between items-center">
+                        <p class="font-bold text-lg text-slate-800">{{ ticket.titulo }}</p>
+                        <span class="status-badge status-{{ ticket.status.replace(' ', '-') }}">{{ ticket.status }}</span>
+                    </div>
+                    <p class="text-sm text-slate-500 mt-2">Aberto em: {{ ticket.created_at.strftime('%d/%m/%Y às %H:%M') }}</p>
+                    <div class="mt-4 border-t pt-4">
+                        {% for msg in ticket.mensagens.limit(1) %}
+                            <p class="text-sm text-slate-600"><strong>Última mensagem:</strong> {{ msg.conteudo | truncate(150) }}</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% else %}
+                <div class="text-center text-slate-500 py-8 bg-white rounded-lg">
+                    <p>Nenhum ticket de consultoria aberto no momento.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </main>
+</div>
+{% endblock %}

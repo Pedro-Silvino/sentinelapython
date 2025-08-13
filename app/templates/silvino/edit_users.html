@@ -1,0 +1,47 @@
+{% extends "layout.html" %}
+
+{% block content %}
+    <h2>Torre de Controle - Detalhes do Cliente</h2>
+
+    <p><a href="{{ url_for('silvino.list_users') }}">&larr; Voltar para a Lista de Clientes</a></p>
+
+    <h3>Editando: {{ user.email }}</h3>
+
+    <form method="POST">
+        <h4>Dados da Empresa</h4>
+        <div style="margin-bottom: 1em;">
+            <label>Nome da Empresa:</label><br>
+            <input type="text" name="nome_empresa" value="{{ user.nome_empresa or '' }}" size="50">
+        </div>
+        <div style="margin-bottom: 1em;">
+            <label>Número de Funcionários:</label><br>
+            <input type="text" name="numero_funcionarios" value="{{ user.numero_funcionarios or '' }}" size="50">
+        </div>
+        <div style="margin-bottom: 1em;">
+            <label>Nicho:</label><br>
+            <input type="text" name="nicho" value="{{ user.nicho or '' }}" size="50">
+        </div>
+        <div style="margin-bottom: 1em;">
+            <label>Sub-nicho:</label><br>
+            <input type="text" name="sub_nicho" value="{{ user.sub_nicho or '' }}" size="50">
+        </div>
+        
+        <br>
+        <button type="submit">Salvar Alterações</button>
+    </form>
+
+    <hr style="margin-top: 2rem; margin-bottom: 2rem;">
+
+    <h4>Dados da Assinatura (Stripe)</h4>
+    {% if user.assinatura %}
+        <div style="background-color: #f3f4f6; padding: 1rem; border-radius: 8px;">
+            <p><strong>Plano Contratado:</strong> {{ user.assinatura.plano_id }}</p>
+            <p><strong>Status:</strong> <span style="font-weight: bold; color: {% if user.assinatura.status == 'ativa' %}green{% else %}red{% endif %};">{{ user.assinatura.status | upper }}</span></p>
+            <p><strong>ID da Assinatura no Stripe:</strong> {{ user.assinatura.stripe_subscription_id }}</p>
+            <p><strong>Cliente desde:</strong> {{ user.assinatura.data_inicio.strftime('%d/%m/%Y') if user.assinatura.data_inicio }}</p>
+            <p><strong>Período atual encerra em:</strong> {{ user.assinatura.data_fim_periodo_atual.strftime('%d/%m/%Y') if user.assinatura.data_fim_periodo_atual }}</p>
+        </div>
+    {% else %}
+        <p>Este cliente não possui uma assinatura ativa.</p>
+    {% endif %}
+{% endblock %}

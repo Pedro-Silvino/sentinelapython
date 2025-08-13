@@ -1,0 +1,87 @@
+{% extends "layout.html" %}
+
+{% block head %}
+    {{ super() }}
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand-blue: #00A9E0;
+            --brand-dark-blue: #0D263E;
+            --brand-light-blue: #e0f2fe;
+            --brand-border: #e5e7eb;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .login-container {
+            width: 100%;
+            max-width: 28rem;
+            background-color: white;
+            padding: 3rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+        .form-input {
+            width: 100%;
+            background-color: #f9fafb;
+            border: 1px solid var(--brand-border);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--brand-blue);
+            box-shadow: 0 0 0 3px var(--brand-light-blue);
+        }
+        .brand-button {
+            width: 100%;
+            font-weight: 700;
+            padding: 0.875rem 2rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease-out;
+            border: none;
+            cursor: pointer;
+            background-color: var(--brand-dark-blue);
+            color: white;
+        }
+        .brand-button:hover {
+            background-color: var(--brand-blue);
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<main>
+    <div class="login-container">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-extrabold text-gray-800">Dops Sentinela</h1>
+            <p class="text-gray-500 mt-2">Acesse sua plataforma de conformidade.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('main.login') }}">
+            <div class="mb-4">
+                <label for="email" class="block mb-2 text-sm font-medium text-gray-700">Email</label>
+                <input type="email" id="email" name="email" class="form-input" required>
+            </div>
+            <div class="mb-6">
+                <label for="password" class="block mb-2 text-sm font-medium text-gray-700">Senha</label>
+                <input type="password" id="password" name="password" class="form-input" required>
+            </div>
+            <button type="submit" class="brand-button">Entrar</button>
+        </form>
+    </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+{% endblock %}

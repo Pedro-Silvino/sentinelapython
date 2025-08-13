@@ -1,0 +1,156 @@
+{% extends "layout.html" %}
+
+{% block head %}
+    {{ super() }}
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { 
+            --brand-blue: #00A9E0; 
+            --brand-dark-blue: #0D263E;
+            --brand-light-blue: #e0f2fe;
+            --brand-border: #e5e7eb;
+            --brand-text-dark: #111827;
+            --brand-text-light: #4b5563;
+        }
+        /* Estilos para os cards e layout do relatório */
+        .report-card, .case-card, .recommendation-card, .upsell-card { 
+            background-color: #ffffff; 
+            border: 1px solid var(--brand-border); 
+            border-radius: 1rem; 
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+        }
+        .recommendation-card { padding: 1.5rem; }
+        .case-card { padding: 1.5rem; }
+        .animate-fade-in { 
+            animation: fadeIn 0.8s ease-out forwards; 
+            opacity: 0; 
+        }
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(10px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        .brand-button-cta { 
+            background-color: #0D263E; 
+            color: white; 
+            padding: 1rem 2.5rem; 
+            border-radius: 8px; 
+            font-weight: bold; 
+            text-decoration: none; 
+            display: inline-block; 
+            transition: all 0.2s; 
+        }
+        .brand-button-cta:hover { 
+            background-color: var(--brand-blue); 
+            transform: translateY(-2px); 
+            box-shadow: 0 10px 20px -5px rgb(0 0 0 / 0.1); 
+        }
+        /* Estilos para as tags de prioridade */
+        .bg-red-100 { background-color: #fee2e2; }
+        .text-red-800 { color: #991b1b; }
+        .bg-orange-100 { background-color: #ffedd5; }
+        .text-orange-800 { color: #9a3412; }
+        .bg-yellow-100 { background-color: #fef9c3; }
+        .text-yellow-800 { color: #854d0e; }
+        .bg-blue-100 { background-color: #dbeafe; }
+        .text-blue-800 { color: #1e40af; }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-8 px-4">
+    <div class="animate-fade-in">
+        <h2 class="text-3xl font-extrabold text-gray-800">Seu Relatório de Maturidade LGPD</h2>
+        <p class="text-gray-500 mt-1 text-lg">Para: {{ current_user.nome_empresa }}</p>
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-6 mt-8 animate-fade-in" style="animation-delay: 0.2s;">
+        <div class="lg:col-span-1 space-y-6">
+            <div class="report-card text-center p-6">
+                <p class="font-semibold text-gray-600">Sua Pontuação Inicial</p>
+                <p class="text-7xl font-black text-gray-800 my-2">{{ results.maturity_score }}</p>
+                <p class="font-bold text-xl" style="color:{{ results.risk_level.color_hex }};">{{ results.risk_level.text }}</p>
+            </div>
+            <div class="report-card p-6">
+                <p class="font-semibold text-gray-600 text-center mb-4">Risco por Categoria</p>
+                <canvas id="riskRadarChart"></canvas>
+            </div>
+        </div>
+        <div class="lg:col-span-2 report-card p-6">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">Análise e Benchmarking</h3>
+            <div class="p-4 bg-sky-50 text-sky-800 border-l-4 border-sky-500 rounded-r-lg mb-6">{{ results.summary_text | safe }}</div>
+            <div class="text-sm">
+                <p class="font-semibold">Comparativo com o Setor ({{ current_user.nicho }}):</p>
+                <div class="flex items-center gap-4 mt-2">
+                    <div class="text-center flex-1">
+                        <p class="text-3xl font-bold" style="color:{{ results.risk_level.color_hex }};">{{ results.maturity_score }}</p>
+                        <p class="font-semibold text-gray-600">Sua Pontuação</p>
+                    </div>
+                    <div class="text-center flex-1">
+                        <p class="text-3xl font-bold text-gray-400">{{ results.benchmark_score }}</p>
+                        <p class="font-semibold text-gray-600">Média do Setor</p>
+                    </div>
+                </div>
+                 <p class="mt-4 text-center font-semibold">{{ results.comparison_text | safe }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-12 animate-fade-in" style="animation-delay: 0.6s;">
+        <h3 class="text-2xl font-bold text-gray-800 mb-4">Seu Plano de Ação Personalizado</h3>
+        <div class="space-y-4">
+            {% for rec in results.recommendations %}
+            <div class="recommendation-card">
+                <div class="p-6">
+                    <div class="flex justify-between items-start gap-4">
+                        <h4 class="text-lg font-bold text-gray-800">{{ rec.text }}</h4>
+                        <span class="flex-shrink-0 text-xs font-bold uppercase px-2 py-1 bg-{{rec.priority.c}}-100 text-{{rec.priority.c}}-800 rounded-full">{{ rec.priority.l }}</span>
+                    </div>
+                    <p class="mt-3 text-gray-600 text-sm">{{ rec.why }}</p>
+                </div>
+                <div class="bg-gray-50 px-6 py-4 border-t flex flex-wrap justify-between items-center gap-4">
+                    <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+                        <div class="font-semibold">Impacto: <span class="font-bold text-{{ rec.impact_color }}">{{ rec.impact }}</span></div>
+                        <div class="font-semibold">Esforço: <span class="font-bold text-{{ rec.effort_color }}">{{ rec.effort }}</span></div>
+                        {% if rec.is_quick_win %}<div class="font-bold text-green-600">🏆 Ação Rápida</div>{% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="mt-12 text-center p-10 bg-white rounded-xl shadow-lg animate-fade-in" style="animation-delay: 0.8s;">
+        <h3 class="text-2xl font-bold text-gray-800">Seu relatório está pronto.</h3>
+        <p class="text-gray-600 my-4">Agora acesse seu painel de controle para transformar este plano de ação em resultados.</p>
+        <a href="{{ url_for('main.dashboard') }}" class="brand-button-cta">
+            Acessar meu Dashboard Sentinela &rarr;
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+    <script>
+        // Script para renderizar o gráfico Chart.js
+        const ctx = document.getElementById('riskRadarChart');
+        if (ctx) {
+            const chartData = {{ results.chart_data_for_js | tojson }};
+            new Chart(ctx, { 
+                type: 'radar', 
+                data: { 
+                    labels: chartData.labels,
+                    datasets: [{ 
+                        label: 'Nível de Risco', data: chartData.data, fill: true, 
+                        backgroundColor: 'rgba(0, 169, 224, 0.2)', borderColor: 'rgb(0, 169, 224)', 
+                        pointBackgroundColor: 'rgb(0, 169, 224)', pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff', pointHoverBorderColor: 'rgb(0, 169, 224)'
+                    }] 
+                }, 
+                options: { scales: { r: { suggestedMin: 0, suggestedMax: 100, pointLabels: { font: { size: 12 }}, ticks: { backdropColor: 'transparent', stepSize: 25 }}}, plugins: { legend: { display: false } } } 
+            });
+        }
+    </script>
+{% endblock %}
